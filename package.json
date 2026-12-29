@@ -1,0 +1,66 @@
+{
+  "name": "tiermaker-mcp",
+  "version": "0.1.0",
+  "description": "Unofficial MCP server for tiermaker.com: search public templates, build tier lists locally, and render PNG",
+  "author": "tiermaker-mcp contributors",
+  "homepage": "https://github.com/tiermaker/tiermaker-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tiermaker/tiermaker-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tiermaker/tiermaker-mcp/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "tiermaker-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src test && tsc --noEmit",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run lint && npm test && npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "tier-list",
+    "tiermaker",
+    "ranking",
+    "claude",
+    "ai-agent"
+  ],
+  "dependencies": {
+    "@fontsource/inter": "5.2.5",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@resvg/resvg-js": "2.6.2",
+    "image-size": "2.1.0",
+    "ipaddr.js": "^2.2.0",
+    "playwright-core": "^1.52.0",
+    "satori": "0.33.5",
+    "sharp": "0.35.5",
+    "undici": "^7.16.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.27.0",
+    "@types/node": "22.15.21",
+    "eslint": "9.27.0",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.32.1",
+    "vitest": "^3.2.4"
+  }
+}

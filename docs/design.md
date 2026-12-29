@@ -39,8 +39,12 @@ tiermaker.ru.
 - No database, no object storage, no image proxying/persistence.
 - No writes to tiermaker.com (no accounts, no publishing, no scraping of
   non-public data).
-- No Cloudflare evasion of any kind: plain `undici` HTTP client, no TLS
-  fingerprinting, no CAPTCHA solving, no proxy rotation, no stealth tooling.
+- No Cloudflare evasion of any kind: plain `undici` HTTP client by default, no
+  TLS fingerprinting, no CAPTCHA solving, no proxy rotation, no stealth
+  tooling. When tiermaker.com presents a Cloudflare challenge on a desktop
+  machine, an optional visible-browser human-in-the-loop fallback opens the
+  user's own installed Chrome window so the human can complete verification
+  directly (`TIERMAKER_BROWSER_FALLBACK=0` disables it).
 
 ## Architecture
 
@@ -49,8 +53,17 @@ tiermaker-ru-mcp. Entry `dist/index.js` starts an MCP stdio server.
 
 ### Source client (`src/com-source.ts`)
 
-- Transport: plain `undici` for HTML pages, the template API and images — the
-  same client everywhere. No browser emulation or TLS fingerprinting.
+- Transport: plain `undici` (honoring explicit `HTTPS_PROXY`/`HTTP_PROXY` if
+  set) for HTML pages, the template API and images. If tiermaker.com returns
+  HTTP 403 / Cloudflare challenge on a desktop environment and
+  `TIERMAKER_BROWSER_FALLBACK` is enabled, `src/browser-fallback.ts` opens a
+  visible (`headless: false`) window of the user's installed Chrome/Edge/Chromium
+  via `playwright-core` (no downloaded browser binaries) so the human can pass
+  the check directly, then runs subsequent tiermaker.com calls inside that same
+  browser session so TLS/UA/cookies remain consistent.
+- `get_template`, `create_tierlist`, and `search_templates` accept both raw
+  slugs and full `https://tiermaker.com/create/<slug>` /
+  `https://tiermaker.com/categories/<slug>` URLs.
 - Verified route (subject to live re-check): `GET /create/<slug>` → 200 +
   `PHPSESSID` cookie → `GET /api/?type=templates-v2&id=<slug>&lastEdited=<date>`
   with that cookie → 200 JSON roster
